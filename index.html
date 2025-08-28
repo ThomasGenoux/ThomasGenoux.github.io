@@ -6,94 +6,256 @@
 <title>Scope Propaq – Démo</title>
 <style>
 :root{
-  --bg:#060606; --green:#2ee06b; --blue:#5cc8ff; --yellow:#ffd86b; --muted:#9aa0a6;
-  --font: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+  --bg:#060606; --panel:#0a0a0a;
+  --green:#2ee06b; --blue:#5cc8ff; --yellow:#ffd86b;
+  --muted:#9aa0a6; --font:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
 }
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:#fff;font-family:var(--font);-webkit-font-smoothing:antialiased}
-.container{max-width:1024px;margin:10px auto;padding:10px}
-.topbar{display:flex;justify-content:space-between;align-items:center;background:#0b0b0b;border-radius:10px;padding:10px 12px}
-.title{font-weight:700}
-.badge{background:#252525;padding:6px 10px;border-radius:8px;font-size:14px}
-.panel{background:#000;border:1px solid rgba(255,255,255,0.06);border-radius:10px;padding:10px;margin-top:12px}
-.waves{display:flex;flex-direction:column;gap:8px}
-.wave{background:#000;border:1px solid rgba(255,255,255,0.04);width:100%;height:160px;border-radius:6px}
-.wave.small{height:80px}
-.numbers{display:flex;flex-direction:column;gap:10px;margin-top:10px}
-.num{background:linear-gradient(180deg,#0b0b0b,#101010);border:1px solid rgba(255,255,255,0.05);border-radius:8px;padding:10px}
-.num .label{color:var(--muted);font-size:12px}
-.num .value{font-size:36px;font-weight:800;margin-top:4px;letter-spacing:0.5px}
-.num .unit{color:var(--muted);font-size:12px}
-.num.hr .value{color:var(--green)}
-.num.spo2 .value{color:var(--blue)}
-.num.rr .value{color:var(--yellow)}
-.footer{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-top:6px}
+.wrap{max-width:1100px;margin:12px auto;padding:12px}
+.topbar{display:flex;justify-content:space-between;align-items:center;background:#0e0e0e;border-radius:10px;padding:10px 14px}
+.title{font-weight:800}
+.badge{background:#232323;padding:6px 10px;border-radius:8px;font-size:14px}
+
+.panel{background:var(--panel);border:1px solid rgba(255,255,255,0.06);border-radius:12px;margin-top:12px;overflow:hidden}
+.row{display:grid;grid-template-columns:1fr 180px;gap:10px;border-bottom:1px solid rgba(255,255,255,0.06)}
+.row:last-child{border-bottom:none}
+.waveCell{padding:10px}
+.valCell{display:flex;align-items:center;justify-content:flex-start;padding:10px 10px 10px 0}
+.valueBox{width:100%;background:linear-gradient(180deg,#0d0d0d,#101010);border:1px solid rgba(255,255,255,0.06);border-radius:10px;padding:10px 12px}
+.valueBox .label{color:var(--muted);font-size:12px}
+.valueBox .val{font-size:38px;font-weight:900;letter-spacing:.5px;line-height:1.05;margin-top:4px}
+.valueBox .unit{color:var(--muted);font-size:12px}
+
+canvas.wave{display:block;width:100%;height:170px;background:#000;border:1px solid rgba(255,255,255,0.05);border-radius:8px}
+canvas.wave.small{height:120px}
+
+.val-hr .val{color:var(--green)}
+.val-spo2 .val{color:var(--blue)}
+.val-rr .val{color:var(--yellow)}
+.val-bp .val{color:#fff}
+
+.footer{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-top:8px}
+@media(max-width:800px){
+  .row{grid-template-columns:1fr 150px}
+  .valueBox .val{font-size:32px}
+}
 </style>
 </head>
 <body>
-<div class="container">
+<div class="wrap">
   <div class="topbar">
     <div class="title">Propaq — Démo</div>
     <div class="badge">LIVE</div>
   </div>
 
   <div class="panel">
-    <div class="waves">
-      <canvas id="ecg" class="wave"></canvas>
-      <canvas id="spo2w" class="wave small"></canvas>
-      <canvas id="resp" class="wave small"></canvas>
-    </div>
-    <div class="numbers">
-      <div class="num hr">
-        <div class="label">HR</div>
-        <div class="value" id="hrVal">--</div>
-        <div class="unit">bpm</div>
-      </div>
-      <div class="num spo2">
-        <div class="label">SpO₂</div>
-        <div class="value" id="spo2Val">--</div>
-        <div class="unit">%</div>
-      </div>
-      <div class="num rr">
-        <div class="label">FR</div>
-        <div class="value" id="rrVal">--</div>
-        <div class="unit">rpm</div>
-      </div>
-      <div class="num">
-        <div class="label">NIBP</div>
-        <div class="value" id="bpVal">-- / --</div>
-        <div class="unit">mmHg</div>
+    <!-- ECG + HR -->
+    <div class="row">
+      <div class="waveCell"><canvas id="ecg" class="wave"></canvas></div>
+      <div class="valCell">
+        <div class="valueBox val-hr">
+          <div class="label">HR</div>
+          <div class="val" id="hrVal">--</div>
+          <div class="unit">bpm</div>
+        </div>
       </div>
     </div>
-    <div class="footer">
-      <div>Patient: Démo</div>
-      <div id="ts">—</div>
+
+    <!-- SpO2 pleth + SpO2 number -->
+    <div class="row">
+      <div class="waveCell"><canvas id="pleth" class="wave small"></canvas></div>
+      <div class="valCell">
+        <div class="valueBox val-spo2">
+          <div class="label">SpO₂</div>
+          <div class="val" id="spo2Val">--</div>
+          <div class="unit">%</div>
+        </div>
+      </div>
     </div>
+
+    <!-- Resp + RR -->
+    <div class="row">
+      <div class="waveCell"><canvas id="resp" class="wave small"></canvas></div>
+      <div class="valCell">
+        <div class="valueBox val-rr">
+          <div class="label">FR</div>
+          <div class="val" id="rrVal">--</div>
+          <div class="unit">rpm</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BP -->
+    <div class="row">
+      <div class="waveCell">
+        <div class="valueBox val-bp">
+          <div class="label">NIBP</div>
+          <div class="val" id="bpVal">-- / --</div>
+          <div class="unit">mmHg</div>
+        </div>
+      </div>
+      <div class="valCell">
+        <div class="valueBox">
+          <div class="label">Horodatage</div>
+          <div class="val" id="ts" style="font-size:22px;font-weight:700;color:#ddd">—</div>
+          <div class="unit">local time</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div>Patient: Démo</div>
+    <div>Affichage tablette optimisé</div>
   </div>
 </div>
 
 <script>
-(function(){
-  const $=(id)=>document.getElementById(id);
-  const hrVal=$('hrVal'), spo2Val=$('spo2Val'), rrVal=$('rrVal'), bpVal=$('bpVal'), ts=$('ts');
-  const ecg=$('ecg'), spo2w=$('spo2w'), resp=$('resp');
-  const ecgCtx=ecg.getContext('2d'), spo2Ctx=spo2w.getContext('2d'), respCtx=resp.getContext('2d');
+// --- utils DOM
+const $ = id => document.getElementById(id);
 
-  // valeurs par défaut
-  const state={hr:76, spo2:98, rr:16, bpSys:120, bpDia:70, ts:Date.now()};
-  function resize(){[ecg,spo2w,resp].forEach(c=>{c.width=c.clientWidth*devicePixelRatio;c.height=c.clientHeight*devicePixelRatio;});}
-  window.addEventListener('resize',resize); resize();
-  function updateNums(){hrVal.textContent=Math.round(state.hr);spo2Val.textContent=Math.round(state.spo2);rrVal.textContent=Math.round(state.rr);bpVal.textContent=state.bpSys+' / '+state.bpDia;ts.textContent=new Date(state.ts).toLocaleTimeString();}
-  updateNums();
+// --- état "patient" (défaut pour la démo)
+const state = {
+  hr: 76,      // bpm
+  spo2: 98,    // %
+  rr: 16,      // rpm
+  bpSys: 120,
+  bpDia: 70,
+  ts: Date.now()
+};
 
-  const ecgBuf=[], spo2Buf=[], respBuf=[]; let t=0;
-  function pushEcg(){const bpm=Math.max(30,Math.min(200,state.hr));const beat=60/bpm;const dt=0.02;t+=dt;const phase=t%beat;let v=Math.sin(t*2*Math.PI*1.2)*0.05;if(phase<0.08){v+=Math.exp(-Math.pow((phase/0.02),2))*1.2;}else if(phase<0.18){v-=Math.exp(-Math.pow(((phase-0.12)/0.03),2))*0.35;}v+=(Math.random()-0.5)*0.02;ecgBuf.push(v);if(ecgBuf.length>1000)ecgBuf.shift();}
-  function pushSpO2(){const base=(state.spo2-90)/10*0.5;let v=base+Math.sin(Date.now()/300)*0.02+(Math.random()-0.5)*0.01;spo2Buf.push(v);if(spo2Buf.length>600)spo2Buf.shift();}
-  function pushResp(){const period=60/Math.max(5,state.rr);const tt=Date.now()/1000;const v=Math.sin((tt%period)/period*2*Math.PI)*0.6+Math.sin(tt*0.5)*0.05;respBuf.push(v);if(respBuf.length>600)respBuf.shift();}
-  function draw(ctx,buf,color,width){ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height);ctx.save();ctx.scale(devicePixelRatio,devicePixelRatio);const w=ctx.canvas.clientWidth,h=ctx.canvas.clientHeight;ctx.translate(0,h/2);ctx.beginPath();for(let i=0;i<buf.length;i++){const x=i/buf.length*w;const y=-buf[i]*(h/2);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.lineWidth=width;ctx.strokeStyle=color;ctx.stroke();ctx.restore();}
-  function loop(){for(let i=0;i<3;i++){pushEcg();pushSpO2();pushResp();}draw(ecgCtx,ecgBuf.slice(-600),'#2ee06b',2.4);draw(spo2Ctx,spo2Buf.slice(-600),'#5cc8ff',1.8);draw(respCtx,respBuf.slice(-600),'#ffd86b',1.6);requestAnimationFrame(loop);}
-  loop();
-})();
+// --- bind chiffres
+function updateNumbers(){
+  $("hrVal").textContent = Math.round(state.hr);
+  $("spo2Val").textContent = Math.round(state.spo2);
+  $("rrVal").textContent  = Math.round(state.rr);
+  $("bpVal").textContent  = state.bpSys + " / " + state.bpDia;
+  $("ts").textContent     = new Date(state.ts).toLocaleTimeString();
+}
+updateNumbers();
+
+// --- canvases & contexts
+const ecgC = $("ecg"), plethC = $("pleth"), respC = $("resp");
+const ecgX = ecgC.getContext("2d"), plethX = plethC.getContext("2d"), respX = respC.getContext("2d");
+
+// --- resize for HiDPI
+function resize(){
+  [ecgC, plethC, respC].forEach(c=>{
+    c.width  = Math.max(300, c.clientWidth  * devicePixelRatio);
+    c.height = Math.max(100, c.clientHeight * devicePixelRatio);
+  });
+}
+addEventListener("resize", resize); resize();
+
+// --- buffers
+const ECG  = { buf:[], t:0 };
+const PLE  = { buf:[], t:0 }; // plethysmography (SpO2)
+const RESP = { buf:[], t:0 };
+
+// --- ECG (basique réaliste) : QRS aigu + petite composante sinusoïdale
+function pushECG(){
+  const bpm = Math.max(30, Math.min(200, state.hr));
+  const beat = 60 / bpm;      // secondes par battement
+  const dt = 0.016;           // ~60 fps
+  ECG.t += dt;
+  const phase = ECG.t % beat;
+
+  // baseline légère
+  let v = Math.sin(ECG.t * 2*Math.PI * 1.2) * 0.04;
+
+  // QRS : pic bref (montée/descente)
+  if(phase < 0.08){
+    v += Math.exp(-Math.pow((phase/0.018),2)) * 1.15;
+  } else if (phase < 0.18){
+    v -= Math.exp(-Math.pow(((phase-0.12)/0.03),2)) * 0.35;
+  }
+
+  // bruit fin
+  v += (Math.random()-0.5)*0.02;
+
+  ECG.buf.push(v);
+  if(ECG.buf.length > 1200) ECG.buf.shift();
+}
+
+// --- Pleth SpO2 : montée rapide + descente lente, modulée par HR
+// forme d'onde pulsatile synchronisée avec la FC, petite modulation respiratoire
+function pushPLE(){
+  const bpm = Math.max(30, Math.min(200, state.hr));
+  const beat = 60 / bpm;
+  const dt = 0.016;
+  PLE.t += dt;
+  const phase = (PLE.t % beat) / beat; // 0 → 1
+
+  // onde en "dent" physiologique : upstroke rapide (0-0.2), decay lent (0.2-1)
+  let v;
+  if(phase < 0.2){
+    // montée quasi linéaire/exponentielle
+    const x = phase / 0.2;
+    v = Math.pow(x, 0.7) * 1.0; // upstroke
+  } else {
+    const x = (phase - 0.2) / 0.8;
+    v = (1.0 - x) * 0.6 + 0.4 * Math.exp(-x*4); // decay
+  }
+
+  // amplitude liée à SpO2 (plus bas = un peu plus "petit")
+  const amp = 0.55 + (Math.max(90, Math.min(100, state.spo2)) - 90) * 0.015; // 0.55 → 0.7
+  v *= amp;
+
+  // modulation respiratoire légère (pouls paradoxal visuel soft)
+  const respPeriod = 60 / Math.max(5, state.rr);
+  v *= 1.0 + 0.05 * Math.sin(PLE.t * 2*Math.PI / respPeriod);
+
+  // bruit très fin (artefacts)
+  v += (Math.random()-0.5) * 0.01;
+
+  PLE.buf.push(v);
+  if(PLE.buf.length > 1200) PLE.buf.shift();
+}
+
+// --- Respiration : sinusoïde douce
+function pushRESP(){
+  const period = 60 / Math.max(5, state.rr);
+  RESP.t += 0.016;
+  const x = (RESP.t % period) / period;
+  let v = Math.sin(x * 2*Math.PI) * 0.85;
+  v += Math.sin(RESP.t * 0.5) * 0.05; // micro-variabilité
+  RESP.buf.push(v);
+  if(RESP.buf.length > 1200) RESP.buf.shift();
+}
+
+// --- draw helper
+function draw(ctx, buf, color, lw){
+  ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height);
+  ctx.save();
+  ctx.scale(devicePixelRatio, devicePixelRatio);
+  const w = ctx.canvas.clientWidth, h = ctx.canvas.clientHeight;
+  ctx.translate(0, h/2);
+  ctx.beginPath();
+  for(let i=0;i<buf.length;i++){
+    const x = (i / (buf.length-1)) * w;
+    const y = -buf[i] * (h/2 - 6);
+    if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+  }
+  ctx.lineWidth = lw;
+  ctx.strokeStyle = color;
+  ctx.stroke();
+  ctx.restore();
+}
+
+// --- main loop
+function tick(){
+  for(let i=0;i<2;i++){ // suréchantillonnage léger
+    pushECG();
+    pushPLE();
+    pushRESP();
+  }
+  draw(ecgX,  ECG.buf.slice(-700),  "#2ee06b", 2.6);
+  draw(plethX, PLE.buf.slice(-700), "#5cc8ff", 2.0);
+  draw(respX, RESP.buf.slice(-700), "#ffd86b", 1.8);
+  requestAnimationFrame(tick);
+}
+tick();
 </script>
 </body>
 </html>
